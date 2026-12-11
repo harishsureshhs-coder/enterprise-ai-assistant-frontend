@@ -1,3 +1,4 @@
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -39,7 +40,7 @@ export async function transcribeChatAudio(
 
   try {
     const response =
-      await fetch(
+      await devApiFetch(
         `${API_URL}/speech/transcribe`,
         {
           method: "POST",

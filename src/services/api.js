@@ -1,3 +1,4 @@
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -273,7 +274,7 @@ export async function sendMessage(
 
   try {
     const response =
-      await fetch(
+      await devApiFetch(
         buildApiUrl(
           "/chat"
         ),
@@ -664,7 +665,7 @@ export async function sendMessageStream(
     // =====================================================
 
     const response =
-      await fetch(
+      await devApiFetch(
         buildApiUrl(
           "/chat-stream"
         ),

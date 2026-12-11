@@ -1,3 +1,4 @@
+import { devApiFetch } from "./devApiFetch";
 const API_BASE_URL =
   String(
     import.meta.env.VITE_API_URL ||
@@ -31,7 +32,7 @@ export async function generateSalesBriefing({
 
 
   const response =
-    await fetch(
+    await devApiFetch(
       `${API_BASE_URL}/sales/sales-briefing`,
       {
         method:

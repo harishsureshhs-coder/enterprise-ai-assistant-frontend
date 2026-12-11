@@ -1,3 +1,4 @@
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -226,7 +227,7 @@ export async function searchSalesCustomers(
 
 
     const response =
-      await fetch(
+      await devApiFetch(
         url,
         {
           method:
@@ -418,7 +419,7 @@ export async function getSalesCustomerSnapshot({
 
 
     const response =
-      await fetch(
+      await devApiFetch(
         url,
         {
           method:
