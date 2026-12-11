@@ -1,3 +1,4 @@
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -157,7 +158,7 @@ export async function createConversation(
   // =====================================================
 
   const response =
-    await fetch(
+    await devApiFetch(
       `${API_URL}/conversations`,
       {
         method:
@@ -334,7 +335,7 @@ export async function getConversations(
   // =====================================================
 
   const response =
-    await fetch(
+    await devApiFetch(
       url,
       {
         method:
@@ -441,7 +442,7 @@ export async function getConversationMessages(
 
 
   const response =
-    await fetch(
+    await devApiFetch(
       url,
       {
         method:
