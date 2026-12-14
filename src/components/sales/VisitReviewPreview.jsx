@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Box, FormControlLabel, Radio, RadioGroup, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, FormControlLabel, Radio, RadioGroup, TextField, Typography } from "@mui/material";
 export default function VisitReviewPreview() {
   const [feedback, setFeedback] = useState("");
   const [mode, setMode] = useState("PRIVATE");
@@ -15,6 +15,8 @@ export default function VisitReviewPreview() {
         <FormControlLabel value="SPECIFIC" control={<Radio />} label="Share with specific people" />
       </RadioGroup>
       {mode === "SPECIFIC" && <TextField fullWidth disabled label="Recipient selection (pending authorization)" />}
+      <Button fullWidth variant="contained" disabled sx={{ mt: 2 }}>Save Review</Button>
+      <Typography variant="caption" color="text.secondary">Saving is pending secure API integration.</Typography>
     </Box>
   );
 }

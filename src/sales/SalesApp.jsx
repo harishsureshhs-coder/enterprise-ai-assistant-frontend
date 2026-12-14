@@ -591,6 +591,22 @@ function findLastResolvedCustomer(
 // SALES INSIGHT SECTION
 // =========================================================
 
+function formatVisitInsight(item) {
+  if (item && typeof item === "object" && !Array.isArray(item)) {
+    return Object.entries(item).map(([key, value]) =>
+      key.replace(/_/g, " ") + ": " + (typeof value === "object" ? JSON.stringify(value) : String(value))
+    ).join(" · ");
+  }
+  if (typeof item === "string" && item.trim().startsWith("{")) {
+    try { return formatVisitInsight(JSON.parse(item)); } catch { /* legacy text */ }
+    const pairs = [...item.matchAll(/'([a-zA-Z_]+)'\s*:\s*'([^']*)'/g)];
+    if (pairs.length && item.trim() === "{" + pairs.map(m => m[0]).join(", ") + "}") {
+      return pairs.map(m => m[1].replace(/_/g, " ") + ": " + m[2]).join(" · ");
+    }
+  }
+  return String(item ?? "");
+}
+
 function SalesInsightSection({
   title,
   items,
@@ -633,7 +649,7 @@ function SalesInsightSection({
               }
             >
 
-              {item}
+              {formatVisitInsight(item)}
 
             </li>
 
@@ -4892,7 +4908,6 @@ function SalesApp() {
           )}
 
 
-          {completedVisit?.visit_id && visitInsights && (<VisitReviewPreview key={completedVisit.visit_id} />)}
           {visitInsights && (
 
             <div
@@ -5000,6 +5015,8 @@ function SalesApp() {
             </div>
 
           )}
+
+          {completedVisit?.visit_id && visitInsights && (<VisitReviewPreview key={completedVisit.visit_id} />)}
 
         </SalesContextPanel>
 
