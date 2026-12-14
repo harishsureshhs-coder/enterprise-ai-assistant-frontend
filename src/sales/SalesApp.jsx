@@ -1,3 +1,4 @@
+import VisitReviewPreview from "../components/sales/VisitReviewPreview";
 import {
   useEffect,
   useState,
@@ -4891,6 +4892,7 @@ function SalesApp() {
           )}
 
 
+          {completedVisit?.visit_id && visitInsights && (<VisitReviewPreview key={completedVisit.visit_id} />)}
           {visitInsights && (
 
             <div
