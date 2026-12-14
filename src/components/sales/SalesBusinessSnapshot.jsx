@@ -166,9 +166,9 @@ function Kpi({
     >
       <Typography
         sx={{
-          fontSize: 8.5,
+          fontSize: 12,
           color: "text.secondary",
-          lineHeight: 1.05,
+          lineHeight: 1.4,
           mb: 0.15,
         }}
       >
@@ -178,12 +178,10 @@ function Kpi({
       <Typography
         title={String(value ?? "")}
         sx={{
-          fontSize: 13,
+          fontSize: 22,
           fontWeight: 800,
-          lineHeight: 1.1,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+          lineHeight: 1.35,
+          overflowWrap: "anywhere",
         }}
       >
         {value}
@@ -208,17 +206,20 @@ function CompactRow({
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: "14px minmax(0,1fr) auto",
-        gap: 0.4,
-        py: 0.25,
+        gridTemplateColumns: "20px minmax(0,1fr) auto",
+        gap: 0.8,
+        py: 1,
+        borderBottom: "1px solid",
+        borderColor: "divider",
+        "&:last-child": { borderBottom: 0 },
         alignItems: "start",
       }}
     >
       <Typography
         sx={{
-          fontSize: 9,
+          fontSize: 13,
           fontWeight: 700,
-          lineHeight: 1.1,
+          lineHeight: 1.35,
         }}
       >
         {index}.
@@ -228,12 +229,10 @@ function CompactRow({
         <Typography
           title={title}
           sx={{
-            fontSize: 9,
+            fontSize: 13,
             fontWeight: 700,
-            lineHeight: 1.1,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            lineHeight: 1.35,
+            overflowWrap: "anywhere",
           }}
         >
           {title}
@@ -243,12 +242,10 @@ function CompactRow({
           <Typography
             title={subtitle}
             sx={{
-              fontSize: 7.5,
+              fontSize: 12,
               color: "text.secondary",
-              lineHeight: 1.05,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              lineHeight: 1.4,
+              overflowWrap: "anywhere",
             }}
           >
             {subtitle}
@@ -259,9 +256,9 @@ function CompactRow({
       <Box sx={{ textAlign: "right" }}>
         <Typography
           sx={{
-            fontSize: 8.5,
+            fontSize: 13,
             fontWeight: 700,
-            lineHeight: 1.05,
+            lineHeight: 1.4,
             whiteSpace: "nowrap",
           }}
         >
@@ -270,9 +267,9 @@ function CompactRow({
 
         <Typography
           sx={{
-            fontSize: 7.5,
+            fontSize: 12,
             color: "text.secondary",
-            lineHeight: 1.05,
+            lineHeight: 1.4,
             whiteSpace: "nowrap",
           }}
         >
@@ -353,7 +350,8 @@ function BusinessSnapshot({
     <Paper
       variant="outlined"
       sx={{
-        p: 1,
+        p: 1.75,
+        containerType: "inline-size",
         borderRadius: 2.5,
         overflow: "hidden",
         mb: 1.25,
@@ -363,16 +361,18 @@ function BusinessSnapshot({
       <Box
         sx={{
           display: "flex",
-          alignItems: "baseline",
+          flexDirection: "column",
+          alignItems: "flex-start",
           gap: 0.6,
           minWidth: 0,
         }}
       >
         <Typography
           sx={{
-            fontSize: 11.5,
+            fontSize: 16,
+            color: "primary.main",
             fontWeight: 800,
-            lineHeight: 1.1,
+            lineHeight: 1.35,
             flexShrink: 0,
           }}
         >
@@ -382,13 +382,11 @@ function BusinessSnapshot({
         <Typography
           title={`${customerName} • ${customerCode}`}
           sx={{
-            fontSize: 9.5,
+            fontSize: 14,
             fontWeight: 700,
-            lineHeight: 1.1,
+            lineHeight: 1.35,
             minWidth: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            overflowWrap: "anywhere",
           }}
         >
           {customerName}
@@ -404,12 +402,10 @@ function BusinessSnapshot({
           title={locationLine}
           sx={{
             mt: 0.2,
-            fontSize: 8,
+            fontSize: 12,
             color: "text.secondary",
-            lineHeight: 1.05,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            lineHeight: 1.4,
+            overflowWrap: "anywhere",
           }}
         >
           {locationLine}
@@ -420,9 +416,9 @@ function BusinessSnapshot({
       <Typography
         sx={{
           mt: 0.15,
-          fontSize: 8,
+          fontSize: 12,
           color: "text.secondary",
-          lineHeight: 1.05,
+          lineHeight: 1.4,
         }}
       >
         {formatPeriod(period)}
@@ -432,10 +428,14 @@ function BusinessSnapshot({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-          columnGap: 0.9,
-          rowGap: 0.7,
-          py: 0.8,
+          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+          "@container (min-width: 440px)": { gridTemplateColumns: "repeat(3,minmax(0,1fr))" },
+          gap: 1.5,
+          p: 1.5,
+          my: 1.5,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 1.5,
         }}
       >
         <Kpi
@@ -501,18 +501,20 @@ function BusinessSnapshot({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
-          gap: 1,
-          pt: 0.65,
+          gridTemplateColumns: "minmax(0,1fr)",
+          "@container (min-width: 720px)": { gridTemplateColumns: "repeat(2,minmax(0,1fr))" },
+          gap: 2,
+          pt: 1.5,
         }}
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{
-              fontSize: 9.5,
+              fontSize: 14,
+              color: "primary.main",
               fontWeight: 800,
               mb: 0.15,
-              lineHeight: 1.05,
+              lineHeight: 1.4,
             }}
           >
             Top Product Groups
@@ -538,7 +540,7 @@ function BusinessSnapshot({
             : (
               <Typography
                 sx={{
-                  fontSize: 8,
+                  fontSize: 12,
                   color: "text.secondary",
                 }}
               >
@@ -550,10 +552,11 @@ function BusinessSnapshot({
         <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{
-              fontSize: 9.5,
+              fontSize: 14,
+              color: "primary.main",
               fontWeight: 800,
               mb: 0.15,
-              lineHeight: 1.05,
+              lineHeight: 1.4,
             }}
           >
             Top Materials
@@ -584,7 +587,7 @@ function BusinessSnapshot({
             : (
               <Typography
                 sx={{
-                  fontSize: 8,
+                  fontSize: 12,
                   color: "text.secondary",
                 }}
               >
