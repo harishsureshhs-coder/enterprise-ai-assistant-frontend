@@ -599,9 +599,9 @@ function formatVisitInsight(item) {
   }
   if (typeof item === "string" && item.trim().startsWith("{")) {
     try { return formatVisitInsight(JSON.parse(item)); } catch { /* legacy text */ }
-    const pairs = [...item.matchAll(/'([a-zA-Z_]+)'\s*:\s*'([^']*)'/g)];
+    const pairs = [...item.matchAll(/'([a-zA-Z_]+)'\s*:\s*(?:'([^']*)'|(-?\d+(?:\.\d+)?|True|False|None))/g)];
     if (pairs.length && item.trim() === "{" + pairs.map(m => m[0]).join(", ") + "}") {
-      return pairs.map(m => m[1].replace(/_/g, " ") + ": " + m[2]).join(" · ");
+      return pairs.map(m => m[1].replace(/_/g, " ") + ": " + (m[2] ?? m[3])).join(" · ");
     }
   }
   return String(item ?? "");
@@ -4908,7 +4908,8 @@ function SalesApp() {
           )}
 
 
-          {visitInsights && (
+          {visitInsights && completedVisit?.visit_id && (
+<VisitReviewPreview key={completedVisit.visit_id}>
 
             <div
               className=
@@ -5014,9 +5015,7 @@ function SalesApp() {
 
             </div>
 
-          )}
-
-          {completedVisit?.visit_id && visitInsights && (<VisitReviewPreview key={completedVisit.visit_id} />)}
+          </VisitReviewPreview>)}
 
         </SalesContextPanel>
 
