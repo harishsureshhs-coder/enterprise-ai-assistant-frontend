@@ -253,6 +253,7 @@ function AIMessage({
           )}
 
         <AnalyticsResult
+          onSuggestionClick={onSuggestionClick}
           rows={rows}
           visual={visual}
           generatedQuery={
