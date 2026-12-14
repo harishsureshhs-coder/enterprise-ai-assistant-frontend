@@ -1,13 +1,13 @@
 :root {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Bosch Sans", "Segoe UI", Arial, sans-serif;
   color: #14253d;
-  background: #f4f7fb;
+  background: #E6E6E6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --bosch-red: #e20015;
-  --bosch-blue: #006ead;
-  --bosch-dark-blue: #0f355c;
-  --bosch-sidebar: #132b46;
+  --bosch-blue: #007BC0;
+  --bosch-dark-blue: #004975;
+  --bosch-sidebar: #004975;
   --text-primary: #14253d;
   --text-secondary: #5e6f84;
   --text-muted: #8492a4;
@@ -33,7 +33,7 @@ body,
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at top right, rgba(226, 238, 255, 0.9) 0, transparent 30%), #f4f7fb;
+  background: radial-gradient(circle at top right, rgba(226, 238, 255, 0.9) 0, transparent 30%), #E6E6E6;
   overflow: hidden;
 }
 
@@ -85,7 +85,7 @@ select:focus-visible {
     #7ab51d 30%, #7ab51d 40%,
     #00a651 40%, #00a651 50%,
     #00a8cc 50%, #00a8cc 60%,
-    #006ead 60%, #006ead 70%,
+    #007BC0 60%, #007BC0 70%,
     #274690 70%, #274690 80%,
     #6a2c91 80%, #6a2c91 90%,
     #a0006d 90%, #a0006d 100%);
@@ -1171,3 +1171,9 @@ select:focus-visible {
 .sales-chat-container .composer-section {
   padding-bottom: 32px;
 }
+/* Shared Bosch application surfaces */
+body, .chat-area { background: #E6E6E6; }
+.header { background: #004975; }
+.result-table { font-size: 12px; color: #000000; }
+.chat-input input { font-size: 14px; }
+.chat-input button:not(.chat-mic-button) { background: #004975; }

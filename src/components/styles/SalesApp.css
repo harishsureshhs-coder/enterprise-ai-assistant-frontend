@@ -945,3 +945,9 @@
       40px;
   }
 }
+
+.sales-agent-workspace, .sales-center-panel { background: #E6E6E6; }
+@media (min-width: 1001px) { .sales-context-panel:not(.is-collapsed) { flex: 0 0 clamp(320px,29vw,600px); width: clamp(320px,29vw,600px); min-width: 0; } }
+.sales-visit-insights-title { color:#004975; font-size:16px; }
+.sales-visit-summary, .sales-insight-section li { color:#000000; font-size:14px; }
+.sales-insight-section strong { color:#004975; font-size:14px; }

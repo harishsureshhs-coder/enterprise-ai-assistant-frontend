@@ -163,14 +163,10 @@ function SalesContextPanel({
             CUSTOMER
           </Typography>
         </Box>
-      ) : (
-        <Box
-          className=
-            "sales-context-panel-body"
-        >
-          {children}
-        </Box>
-      )}
+      ) : null}
+      <Box className="sales-context-panel-body" sx={{ display: collapsed ? "none" : "block" }}>
+        {children}
+      </Box>
     </Box>
   );
 }
