@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { Box, Button, Paper, Stack, Typography, TextField, MenuItem, Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Box, Button, Paper, Stack, Typography, TextField, MenuItem, Dialog, DialogTitle, DialogContent, Menu } from "@mui/material";
 
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function TurnoverExplorer({ rows, category, generatedQuery, executionTime, onSuggestionClick }) {
+  const [filters, setFilters] = useState(false);
+  const [menu, setMenu] = useState(null);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [period, setPeriod] = useState("YTD");
   const [asOf, setAsOf] = useState("");
   const [breakdown, setBreakdown] = useState("region");
@@ -34,34 +38,54 @@ export default function TurnoverExplorer({ rows, category, generatedQuery, execu
   const palette = ["#1976d2","#00897b","#ed9c24","#7955b7","#64748b","#d65a75"];
   const pieData = visible.filter(r=>r.turnover>0).map(r=>({name:String(r[category]??"Unknown"),value:r.turnover,key:String(r[category])}));
   const visibleTotal = visible.reduce((sum,row)=>sum+row.turnover,0);
+  const isDate = v => /^20\d{2}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v;
+  const validRange = isDate(fromDate) && isDate(toDate) && fromDate<=toDate;
+  const displayCategory = category.toLowerCase()==="region desc"?"Region":category;
   const validDate = /^20\d{2}-\d{2}-\d{2}$/.test(asOf) && Number.isFinite(Date.parse(asOf)) && new Date(asOf).toISOString().slice(0,10)===asOf;
   const submit = q=>{setExpanded(false);onSuggestionClick(q);};
-  const content = <Box className="analytics-result">
-    <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6" fontWeight={700}>Turnover by {category}</Typography><Button onClick={()=>setExpanded(!expanded)}>{expanded?"Collapse":"Expand dashboard"}</Button></Stack>
+  const content = <Box className="analytics-result" sx={{maxWidth:1100,mx:"auto",display:"flex",flexDirection:"column",gap:2}}>
+    <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography variant="h6" fontWeight={700}>Turnover by {displayCategory}</Typography><Stack direction="row" gap={1}><Button size="small" variant="outlined" onClick={()=>setFilters(!filters)} aria-expanded={filters}>Filters</Button><Button size="small" onClick={()=>setExpanded(!expanded)}>{expanded?"Collapse":"Expand"}</Button><Button size="small" aria-label="More options" onClick={e=>setMenu(e.currentTarget)}>⋯</Button></Stack></Stack>
     <Box sx={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:1}}>
-      {[["Returned turnover",format(total)],["Leading "+category,String(leader[category]??"Unknown")],["Leading turnover",format(leader.turnover)],["Leading share",share(leader.turnover)]].map(([label,value])=><Paper key={label} variant="outlined" sx={{p:2,borderRadius:2,minWidth:0}}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography fontWeight={700} sx={{overflowWrap:"anywhere",fontSize:{xs:"1.15rem",md:"1.45rem"},mt:0.5}}>{value}</Typography></Paper>)}
+      {[["Returned turnover",format(total)],["Leading "+displayCategory,String(leader[category]??"Unknown")+" · "+format(leader.turnover)],["Leading share",share(leader.turnover)]].map(([label,value])=><Paper key={label} elevation={0} sx={{p:1.5,borderRadius:2,minWidth:0,bgcolor:"action.hover"}}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography fontWeight={700} sx={{overflowWrap:"anywhere",fontSize:{xs:"1.15rem",md:"1.45rem"},mt:0.5}}>{value}</Typography></Paper>)}
     </Box>
     <Typography variant="caption">Totals and shares refer to returned groups, not necessarily all sales.</Typography>
     <Stack direction="row" flexWrap="wrap" gap={1}>
       <Button variant={view==="chart"?"contained":"outlined"} onClick={()=>setView("chart")}>Chart</Button>
       <Button disabled={!canShare} variant={view==="share"?"contained":"outlined"} onClick={()=>setView("share")}>Contribution</Button>
       <Button variant={view==="table"?"contained":"outlined"} onClick={()=>setView("table")}>Table</Button>
-      <TextField select size="small" label="Unit" value={unit} onChange={e=>setUnit(e.target.value)}><MenuItem value="Mn">Millions</MenuItem><MenuItem value="Cr">Crores</MenuItem></TextField>
-      <Button variant="outlined" onClick={()=>setAscending(!ascending)}>{ascending?"Lowest first":"Highest first"}</Button>
-      <Button variant="outlined" onClick={()=>setExclude(!exclude)}>{exclude?"Include leader":"Exclude leader"}</Button>
-      <Button variant="outlined" onClick={exportCsv}>Export CSV</Button>
     </Stack>
-    <TextField size="small" fullWidth label={"Search "+category} value={search} onChange={e=>setSearch(e.target.value)}/>
+    <Menu anchorEl={menu} open={Boolean(menu)} onClose={()=>setMenu(null)}>
+      <MenuItem onClick={()=>{setUnit(unit==="Mn"?"Cr":"Mn");setMenu(null);}}>Switch to {unit==="Mn"?"crores":"millions"}</MenuItem>
+      <MenuItem onClick={()=>{setAscending(!ascending);setMenu(null);}}>{ascending?"Highest first":"Lowest first"}</MenuItem>
+      <MenuItem onClick={()=>{setExclude(!exclude);setMenu(null);}}>{exclude?"Include leader":"Exclude leader"}</MenuItem>
+      <MenuItem onClick={()=>{exportCsv();setMenu(null);}}>Export CSV</MenuItem>
+    </Menu>
+    {filters && <Box sx={{p:2,bgcolor:"action.hover",borderRadius:2,display:"flex",flexDirection:"column",gap:2}}>
+      <TextField size="small" fullWidth label={"Search "+displayCategory} value={search} onChange={e=>setSearch(e.target.value)}/>
+      {typeof onSuggestionClick==="function" && <>
+        <Typography variant="subtitle2">IAM time period</Typography>
+        <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",sm:"repeat(2,minmax(0,1fr))"},gap:2}}>
+          <TextField select size="small" label="Period" value={period} onChange={e=>setPeriod(e.target.value)}>{["MTD","QTD","YTD","LTM","previous month","previous year","rolling 3 months","rolling 6 months","custom"].map(v=><MenuItem key={v} value={v}>{v==="custom"?"Custom date range":v}</MenuItem>)}</TextField>
+          {period==="custom"?<><TextField type="date" size="small" label="From Date" InputLabelProps={{shrink:true}} value={fromDate} onChange={e=>setFromDate(e.target.value)}/><TextField type="date" size="small" label="To Date" InputLabelProps={{shrink:true}} value={toDate} onChange={e=>setToDate(e.target.value)} error={Boolean(fromDate&&toDate&&!validRange)} helperText={fromDate&&toDate&&!validRange?"Choose valid dates in chronological order":""}/></>:<TextField type="date" size="small" label="As of" InputLabelProps={{shrink:true}} value={asOf} onChange={e=>setAsOf(e.target.value)}/>}
+          <Button variant="contained" disabled={period==="custom"?!validRange:!validDate} onClick={()=>{setFilters(false);submit(period==="custom"?"Show IAM TGS from "+fromDate+" to "+toDate:"Show IAM TGS "+period+" as of "+asOf);}}>Apply period</Button>
+        </Box>
+        <Typography variant="caption" color="text.secondary">Period requests retrieve a new IAM total. Breakdown uses the active conversation.</Typography>
+        <Stack direction="row" gap={2} alignItems="center"><TextField select fullWidth size="small" label="Breakdown" value={breakdown} onChange={e=>setBreakdown(e.target.value)}>{["region","zone","customer","product","CBF","customer category"].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField><Button variant="outlined" onClick={()=>{setFilters(false);submit("Breakdown by "+breakdown);}}>Apply</Button></Stack>
+      </>}
+    </Box>}
     <Typography variant="caption">{visible.length} of {rows.length} groups</Typography>
-    {!visible.length?<Typography>No matching groups.</Typography>:view==="share" && canShare ? <Stack gap={1}><Typography variant="caption">Donut shows visible groups; legend shares use all returned groups.</Typography><Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",md:"minmax(240px,1fr) minmax(240px,1fr)"},gap:2,alignItems:"center"}}><Box sx={{height:expanded?360:280,minWidth:0,position:"relative"}}><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" onClick={entry=>setSelected(entry.key ?? entry.payload?.key)}>{pieData.map((r,i)=><Cell key={i} fill={palette[i%palette.length]} stroke={selected===r.key?"#111827":"none"} strokeWidth={2}/>)}</Pie><Tooltip formatter={v=>format(Number(v))}/></PieChart></ResponsiveContainer><Box sx={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",pointerEvents:"none",textAlign:"center"}}><Typography variant="caption">Visible turnover</Typography><Typography fontWeight={700}>{format(visibleTotal)}</Typography></Box></Box><Stack sx={{maxHeight:expanded?360:260,overflowY:"auto"}}>{pieData.map((r,i)=><Button key={i} onClick={()=>setSelected(r.key)} sx={{justifyContent:"space-between",textTransform:"none"}}><Box sx={{display:"flex",alignItems:"center",gap:1,minWidth:0}}><Box sx={{width:10,height:10,borderRadius:1,bgcolor:palette[i%palette.length],flexShrink:0}}/><span>{r.name}</span></Box><span>{share(r.value)}</span></Button>)}</Stack></Box></Stack>:view!=="table"?<Stack gap={1} sx={{maxHeight:480,overflowY:"auto"}}>
+    {!visible.length?<Typography>No matching groups.</Typography>:view==="share" && canShare ? <Stack gap={1}><Typography variant="caption">Donut shows visible groups; legend shares use all returned groups.</Typography><Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",md:"minmax(0,1fr) minmax(0,1fr)"},gap:2,alignItems:"center"}}><Box sx={{height:expanded?320:260,minWidth:0,position:"relative"}}><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" onClick={entry=>setSelected(entry.key ?? entry.payload?.key)}>{pieData.map((r,i)=><Cell key={i} fill={palette[i%palette.length]} stroke={selected===r.key?"#111827":"none"} strokeWidth={2}/>)}</Pie><Tooltip formatter={v=>format(Number(v))}/></PieChart></ResponsiveContainer><Box sx={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",pointerEvents:"none",textAlign:"center"}}><Typography variant="caption">Visible turnover</Typography><Typography fontWeight={700}>{format(visibleTotal)}</Typography></Box></Box><Stack sx={{maxHeight:expanded?360:260,overflowY:"auto"}}>{pieData.map((r,i)=><Button key={i} onClick={()=>setSelected(r.key)} sx={{justifyContent:"space-between",textTransform:"none"}}><Box sx={{display:"flex",alignItems:"center",gap:1,minWidth:0}}><Box sx={{width:10,height:10,borderRadius:1,bgcolor:palette[i%palette.length],flexShrink:0}}/><span>{r.name}</span></Box><span>{share(r.value)}</span></Button>)}</Stack></Box></Stack>:view!=="table"?<Stack gap={1} sx={{maxHeight:480,overflowY:"auto"}}>
       {visible.map((r,i)=><Box component="button" type="button" key={i} aria-pressed={selected===String(r[category])} onClick={()=>setSelected(String(r[category]))} sx={{textAlign:"left",font:"inherit",color:"text.primary",backgroundColor:"background.paper",border:"1px solid",borderColor:selected===String(r[category])?"primary.main":"divider",borderRadius:2,p:1.5,cursor:"pointer"}}>
         <Stack direction="row" justifyContent="space-between" gap={1}><Typography variant="body2" sx={{overflowWrap:"anywhere"}}>{String(r[category]??"Unknown")}</Typography><Typography variant="body2" fontWeight={600}>{format(r.turnover)}</Typography></Stack>
         <Box sx={{height:12,mt:1,bgcolor:"action.hover",borderRadius:1}}><Box sx={{height:"100%",width:(Math.abs(r.turnover)/max*100)+"%",bgcolor:r.turnover<0?"error.main":"primary.main",borderRadius:1}}/></Box>
       </Box>)}
     </Stack>:<div className="result-table-container"><table className="result-table"><thead><tr><th>{category}</th><th>Turnover</th><th>Share of returned total</th></tr></thead><tbody>{visible.map((r,i)=><tr key={i}><td><Button size="small" onClick={()=>setSelected(String(r[category]))}>{String(r[category]??"Unknown")}</Button></td><td>{format(r.turnover)}</td><td>{share(r.turnover)}</td></tr>)}</tbody></table></div>}
     {detail&&<Paper variant="outlined" sx={{p:2,borderRadius:2}}><Stack direction="row" justifyContent="space-between"><Typography fontWeight={700}>{String(detail[category]??"Unknown")}</Typography><Button onClick={()=>setSelected(null)}>Clear</Button></Stack><Typography variant="h6">{format(detail.turnover)}</Typography><Typography variant="body2">Share of returned total: {share(detail.turnover)}</Typography></Paper>}
-    <Paper variant="outlined" sx={{p:2,borderRadius:2}}><Typography fontWeight={700}>Business insights</Typography><Typography variant="body2">Leading {category}: {String(leader[category]??"Unknown")} · {format(leader.turnover)} ({share(leader.turnover)} of returned turnover).</Typography><Typography variant="body2">Visible groups: {visible.length} of {rows.length} · {format(visibleTotal)}.</Typography></Paper>
-    {typeof onSuggestionClick==="function" && <Paper variant="outlined" sx={{p:2,borderRadius:2}}><Typography fontWeight={700} variant="body2">Explore further</Typography><Typography variant="caption" color="text.secondary">Period requests retrieve a new IAM total. Breakdowns use the active chat context, not this historical result.</Typography><Stack direction="row" flexWrap="wrap" gap={1} mt={1}><TextField select size="small" label="IAM period" value={period} onChange={e=>setPeriod(e.target.value)}>{["MTD","QTD","YTD","LTM","previous month","previous year","rolling 3 months","rolling 6 months"].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField><TextField type="date" size="small" label="As of" InputLabelProps={{shrink:true}} value={asOf} onChange={e=>setAsOf(e.target.value)}/><Button variant="contained" disabled={!validDate} onClick={()=>submit("Show IAM TGS "+period+" as of "+asOf)}>Apply IAM period</Button><TextField select size="small" label="Breakdown" value={breakdown} onChange={e=>setBreakdown(e.target.value)}>{["region","zone","customer","product","CBF","customer category"].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField><Button variant="outlined" onClick={()=>submit("Breakdown by "+breakdown)}>Apply breakdown</Button></Stack><Stack direction="row" flexWrap="wrap" gap={1} mt={1}>{["Breakdown by region","Breakdown by zone","Show top 5 customers","Show top 10 products"].map(q=><Button key={q} size="small" variant="outlined" onClick={()=>{setExpanded(false);onSuggestionClick(q);}}>{q}</Button>)}</Stack></Paper>}
+    <Box sx={{borderTop:"1px solid",borderColor:"divider",pt:2}}>
+      <Typography variant="subtitle2">Key insight</Typography>
+      <Typography variant="body2" color="text.secondary">{String(leader[category]??"Unknown")} leads with {format(leader.turnover)} ({share(leader.turnover)} of returned turnover).</Typography>
+    </Box>
+    {typeof onSuggestionClick==="function" && <Stack direction="row" flexWrap="wrap" gap={1} alignItems="center"><Typography variant="caption" color="text.secondary">Explore · current chat</Typography>{[["Customers","Show top 5 customers"],["Products","Show top 10 products"],["Zones","Breakdown by zone"]].map(([label,q])=><Button key={q} size="small" variant="text" onClick={()=>submit(q)}>{label} ›</Button>)}</Stack>}
     {generatedQuery&&<details className="query-details"><summary>View generated SQL</summary><pre className="generated-query">{generatedQuery}</pre></details>}
     {executionTime!=null&&<div className="analytics-execution-time">Execution time: {(executionTime/1000).toFixed(2)} seconds</div>}
   </Box>;
