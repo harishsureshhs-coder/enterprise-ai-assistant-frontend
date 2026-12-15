@@ -10,6 +10,7 @@ function SalesRecordingPanel({
   disabled = false,
 
   onRecordingReady,
+  onRecordingStatus,
 
   onSaveRecording,
 
@@ -78,6 +79,10 @@ function SalesRecordingPanel({
     setError,
   ] = useState(null);
 
+
+  useEffect(() => {
+    onRecordingStatus?.({ active: isRecording, seconds: recordingSeconds });
+  }, [isRecording, recordingSeconds, onRecordingStatus]);
 
   // =====================================================
   // STOP TIMER
@@ -977,8 +982,7 @@ function SalesRecordingPanel({
               "sales-recording-subtitle"
           >
 
-            Record the customer discussion
-            for transcription and analysis.
+            Record with customer consent.
 
           </div>
 
@@ -1038,7 +1042,7 @@ function SalesRecordingPanel({
 
             >
 
-              ⏺ Record New Conversation
+              ⏺ Record conversation
 
             </button>
 
@@ -1064,7 +1068,7 @@ function SalesRecordingPanel({
 
           >
 
-            ⏹ Stop Recording
+            ⏹ Stop
 
           </button>
 

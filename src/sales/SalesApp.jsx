@@ -668,6 +668,7 @@ function SalesInsightSection({
 // =========================================================
 
 function SalesApp() {
+  const [recordingStatus, setRecordingStatus] = useState({active:false, seconds:0});
 
   // =====================================================
   // USER
@@ -3933,6 +3934,10 @@ function SalesApp() {
             "sales-center-panel"
         >
 
+          {recordingStatus.active && <div role="status" style={{display:"flex",alignItems:"center",gap:10,padding:"10px 16px",borderBottom:"1px solid #e6e6e6",color:"#C62828",fontWeight:600}}>
+            <span aria-hidden="true">●</span> Recording customer conversation
+            <span style={{marginLeft:"auto",fontVariantNumeric:"tabular-nums"}}>{Math.floor(recordingStatus.seconds/60).toString().padStart(2,"0")}:{(recordingStatus.seconds%60).toString().padStart(2,"0")}</span>
+          </div>}
           {/* CHAT RESULTS */}
 
           <ChatWindow
@@ -4796,6 +4801,7 @@ function SalesApp() {
           {/* RECORDING */}
 
           <SalesRecordingPanel
+            onRecordingStatus={setRecordingStatus}
             disabled={
               !selectedCustomer ||
               !activeVisit?.visit_id ||
@@ -4909,113 +4915,7 @@ function SalesApp() {
 
 
           {visitInsights && completedVisit?.visit_id && (
-<VisitReviewPreview key={completedVisit.visit_id}>
-
-            <div
-              className=
-                "sales-visit-insights"
-            >
-
-              <div
-                className=
-                  "sales-visit-insights-title"
-              >
-
-                Customer Visit Insights
-
-              </div>
-
-
-              {visitInsights.visit_summary && (
-
-                <div
-                  className=
-                    "sales-visit-summary"
-                >
-
-                  {
-                    visitInsights.visit_summary
-                  }
-
-                </div>
-
-              )}
-
-
-              <SalesInsightSection
-                title="Customer Needs"
-                items={
-                  visitInsights.customer_needs
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Opportunities"
-                items={
-                  visitInsights.opportunities
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Product Interests"
-                items={
-                  visitInsights.product_interests
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Commercial Terms"
-                items={
-                  visitInsights.commercial_terms
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Commitments"
-                items={
-                  visitInsights.commitments
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Next Actions"
-                items={
-                  visitInsights.next_actions
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Service Issues"
-                items={
-                  visitInsights.service_issues
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Competitors"
-                items={
-                  visitInsights.competitors
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Risks"
-                items={
-                  visitInsights.risks
-                }
-              />
-
-            </div>
-
-          </VisitReviewPreview>)}
+<VisitReviewPreview key={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
 
         </SalesContextPanel>
 
