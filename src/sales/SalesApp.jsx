@@ -1296,10 +1296,7 @@ function SalesApp() {
     try {
 
       const history =
-        await getConversations(
-          currentUser.id,
-          AGENT_ID
-        );
+        await getConversations(currentUser.id, AGENT_ID, {limit: 10});
 
 
       const normalizedHistory =
@@ -1337,8 +1334,8 @@ function SalesApp() {
       }
 
 
-      const conversationExists =
-        normalizedHistory.some(
+      const restoreHistory = normalizedHistory.some(c => c.id === storedConversationId) ? normalizedHistory : await getConversations(currentUser.id, AGENT_ID);
+      const conversationExists = restoreHistory.some(
           (
             conversation
           ) =>
@@ -3894,7 +3891,8 @@ function SalesApp() {
   return (
 
     <Layout
-      user={
+      onLoadOlder={async () => { try { const all = await getConversations(currentUser.id, AGENT_ID); setConversations(all); } catch (error) { console.error('Unable to load older chats', error); } }}
+user={
         currentUser
       }
 

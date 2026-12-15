@@ -271,7 +271,8 @@ export async function createConversation(
 
 export async function getConversations(
   userId,
-  agentId
+  agentId,
+  {limit, offset = 0} = {}
 ) {
 
   // =====================================================
@@ -315,7 +316,7 @@ export async function getConversations(
     )}` +
     `&agent_id=${encodeURIComponent(
       normalizedAgentId
-    )}`;
+    )}` + (limit ? `&limit=${limit}&offset=${offset}` : "");
 
 
   console.log(

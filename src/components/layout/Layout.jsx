@@ -5,6 +5,7 @@ function Layout({
   children,
   user,
   chatHistory,
+  onLoadOlder,
   activeConversationId,
   onHistoryClick,
   onNewChat,
@@ -30,6 +31,7 @@ function Layout({
       >
         <Sidebar
           chatHistory={chatHistory}
+          onLoadOlder={onLoadOlder}
           activeConversationId={activeConversationId}
           onHistoryClick={onHistoryClick}
           onNewChat={onNewChat}

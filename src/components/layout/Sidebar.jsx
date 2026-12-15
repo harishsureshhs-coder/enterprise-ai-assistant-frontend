@@ -35,6 +35,7 @@ const COLLAPSED_SIDEBAR_WIDTH = 64;
 
 function Sidebar({
   chatHistory = [],
+  onLoadOlder,
   activeConversationId,
   onHistoryClick,
   onNewChat,
@@ -520,6 +521,8 @@ function Sidebar({
           </>
         )}
       </Box>
+      {onLoadOlder && !collapsed && <button type="button" onClick={onLoadOlder} style={{margin: 8}}>Load older chats / search all</button>}
+
 
 
       <Menu
