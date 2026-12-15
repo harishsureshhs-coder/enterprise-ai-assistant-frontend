@@ -21,7 +21,7 @@ export default function VisitReviewPreview({insights, formatInsight}) {
  <Box sx={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:1}}><Typography variant="subtitle2" color="primary">{label}</Typography><Button size="small" color="error" onClick={()=>setRemoved(old=>[...old,id])}>Remove</Button></Box>
  <Typography variant="body2" sx={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{formatInsight(item)}</Typography></Box>)}
  <Box sx={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><Typography variant="caption">{items.length-removed.length} retained · {removed.length} removed in draft</Typography><Button disabled={!removed.length} onClick={()=>setRemoved([])}>Undo removals</Button></Box>
- </Box>
+ </Box>}
  {tab===1 && <><Typography variant="body2" sx={{mb:2}}>Additional business information not captured in the recording.</Typography><TextField fullWidth multiline minRows={6} label="Additional business feedback" value={feedback} onChange={e=>setFeedback(e.target.value)} inputProps={{maxLength:10000}}/></>}
  {tab===2 && <><Alert severity="info">Preview only. Sharing selections are not saved and existing access is unchanged.</Alert><RadioGroup value={mode} onChange={e=>setMode(e.target.value)}><FormControlLabel value="PRIVATE" control={<Radio/>} label="Don't share"/><FormControlLabel value="EVERYONE" control={<Radio/>} label="Share with authorized users"/><FormControlLabel value="SPECIFIC" control={<Radio/>} label="Share with specific people"/></RadioGroup>{mode==="SPECIFIC" && <TextField fullWidth disabled label="Recipient selection pending authorization"/>}</>}
  </DialogContent>
