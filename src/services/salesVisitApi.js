@@ -835,3 +835,46 @@ export async function completeSalesVisit({
     );
   }
 }
+
+// Review requests rely on server-verified identity, never a supplied user ID.
+async function visitReviewRequest(path, method = "GET", body) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await devApiFetch(`${API_URL}${path}`, {
+      method,
+      credentials: "include",
+      headers: { Accept: "application/json", ...(body ? {"Content-Type": "application/json"} : {}) },
+      ...(body ? {body: JSON.stringify(body)} : {}),
+      signal: controller.signal,
+    });
+    const result = await readApiResponse(response);
+    if (!response.ok) {
+      const error = new Error(getApiErrorMessage(result, "Visit review unavailable."));
+      error.status = response.status;
+      throw error;
+    }
+    if (!result || typeof result !== "object") throw new Error("Invalid visit review response.");
+    return result;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+export function getVisitReview(visitId) {
+  return visitReviewRequest(`/sales/visits/${encodeURIComponent(visitId)}/review`);
+}
+
+export function saveVisitReview(visitId, review) {
+  return visitReviewRequest(`/sales/visits/${encodeURIComponent(visitId)}/review`, "PUT", {
+    reviewed_insights: review.reviewed_insights,
+    expected_version: review.expected_version,
+    feedback: review.feedback || "",
+    sharing_mode: review.sharing_mode || "PRIVATE",
+    recipients: review.recipients || [],
+  });
+}
+
+export function getCustomerVisitHistory(bmdCode, limit = 10) {
+  return visitReviewRequest(`/sales/customers/${encodeURIComponent(bmdCode)}/visits?limit=${Math.max(1, Math.min(20, Math.trunc(Number(limit) || 10)))}`);
+}
