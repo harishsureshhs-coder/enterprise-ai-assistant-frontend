@@ -843,7 +843,6 @@ async function visitReviewRequest(path, method = "GET", body) {
   try {
     const response = await devApiFetch(`${API_URL}${path}`, {
       method,
-      credentials: "include",
       headers: { Accept: "application/json", ...(body ? {"Content-Type": "application/json"} : {}) },
       ...(body ? {body: JSON.stringify(body)} : {}),
       signal: controller.signal,
