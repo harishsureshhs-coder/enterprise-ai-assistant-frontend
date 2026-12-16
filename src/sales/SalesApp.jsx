@@ -4913,7 +4913,7 @@ user={
 
 
           {visitInsights && completedVisit?.visit_id && (
-<VisitReviewPreview key={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
+<VisitReviewPreview key={completedVisit.visit_id} visitId={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
 
         </SalesContextPanel>
 
