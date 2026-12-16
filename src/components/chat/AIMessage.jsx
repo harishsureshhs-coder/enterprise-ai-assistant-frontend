@@ -78,6 +78,23 @@ function AIMessage({
     rows.length > 0 ||
     Boolean(generatedQuery);
 
+  if (message.source === "customer_visit_insights") {
+    const lines = String(answer || executiveSummary || "").replace(/\\\\n/g, "\n").split("\n");
+    return (
+      <Paper elevation={0} sx={{width:{xs:"100%",md:"88%"},maxWidth:1180,p:3,mb:3,border:"1px solid",borderColor:"divider",borderRadius:3}}>
+        <Typography variant="subtitle1" fontWeight={700} sx={{mb:2}}>Customer Visit Summary</Typography>
+        {lines.map((line,index) => {
+          const value = line.trim();
+          if (!value) return null;
+          if (value.startsWith("## ")) return <Typography key={index} variant="subtitle1" fontWeight={700} color="primary" sx={{mt:2,mb:1}}>{value.slice(3)}</Typography>;
+          if (value.startsWith("**") && value.endsWith("**")) return <Typography key={index} variant="subtitle2" fontWeight={700} sx={{mt:2,mb:0.5}}>{value.slice(2,-2)}</Typography>;
+          return <Typography key={index} variant="body2" sx={{lineHeight:1.7,overflowWrap:"anywhere",pl:value.startsWith("- ")?1:0}}>{value.startsWith("- ")?"• "+value.slice(2):value}</Typography>;
+        })}
+        <Typography variant="caption" color="text.secondary" sx={{display:"block",mt:2}}>Saved customer visit insights</Typography>
+      </Paper>
+    );
+  }
+
   if (isGeneralChat) {
     return (
       <Box
