@@ -1772,9 +1772,7 @@ function SalesApp() {
     }
 
 
-    const visitUserId =
-      currentUser?.email ||
-      currentUser?.id;
+    const visitUserId = currentUser?.id;
 
 
     if (
@@ -1914,9 +1912,7 @@ function SalesApp() {
     }
 
 
-    const visitUserId =
-      currentUser?.email ||
-      currentUser?.id;
+    const visitUserId = currentUser?.id;
 
 
     try {
