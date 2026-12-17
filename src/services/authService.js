@@ -92,8 +92,17 @@ export async function getCurrentUser() {
     }
 
 
-    const identity =
-      data[0];
+    const identity = data.find(item => item.provider_name === "aad") || data[0];
+
+    // UI context only: backend must independently validate identity.
+    const token = await getAccessToken();
+    const segment = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(segment.padEnd(Math.ceil(segment.length / 4) * 4, "=")), ch => ch.charCodeAt(0))));
+    const tenantId = payload.tid;
+    const profileTenant = (identity.user_claims || []).find(c => ["tid", "http://schemas.microsoft.com/identity/claims/tenantid"].includes(c.typ))?.val;
+    if (!payload.oid || !tenantId || (profileTenant && profileTenant !== tenantId)) {
+      throw new Error("Required Entra identity claims unavailable or inconsistent.");
+    }
 
 
     const claims =
@@ -119,8 +128,7 @@ export async function getCurrentUser() {
       };
 
 
-    const name =
-      getClaim(
+    const name = payload.name || getClaim(
         "name",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
       ) ||
@@ -136,17 +144,10 @@ export async function getCurrentUser() {
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"
       ) ||
-      identity.user_id ||
-      "";
+      payload.email || payload.preferred_username || payload.upn || "";
 
 
-    const id =
-      getClaim(
-        "oid",
-        "http://schemas.microsoft.com/identity/claims/objectidentifier"
-      ) ||
-      identity.user_id ||
-      "";
+    const id = payload.oid;
 
 
     const roles =
@@ -169,6 +170,7 @@ export async function getCurrentUser() {
       name,
       email,
       roles,
+      tenantId,
       authenticationType:
         "entra",
     };
