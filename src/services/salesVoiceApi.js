@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./authenticatedFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -57,7 +58,7 @@ export async function synthesizeSalesVoiceSummary({
   try {
 
     const response =
-      await fetch(
+      await authenticatedFetch(
         `${API_URL}/sales/voice-summary`,
         {
           method:
