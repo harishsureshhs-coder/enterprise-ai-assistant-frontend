@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./authenticatedFetch";
 const API_BASE_URL =
   String(
     import.meta.env.VITE_API_URL ||
@@ -31,7 +32,7 @@ export async function generateSalesBriefing({
 
 
   const response =
-    await fetch(
+    await authenticatedFetch(
       `${API_BASE_URL}/sales/sales-briefing`,
       {
         method:
