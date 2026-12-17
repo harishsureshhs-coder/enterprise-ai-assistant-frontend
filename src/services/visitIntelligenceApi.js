@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./authenticatedFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -175,7 +176,7 @@ export async function getPreviousCustomerVisits({
   // =====================================================
 
   const response =
-    await fetch(
+    await authenticatedFetch(
       url,
       {
         method:
@@ -343,7 +344,7 @@ export async function getVisitIntelligenceById({
   // =====================================================
 
   const response =
-    await fetch(
+    await authenticatedFetch(
       url,
       {
         method:
