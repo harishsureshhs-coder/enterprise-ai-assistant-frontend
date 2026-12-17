@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "./authenticatedFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -319,7 +320,7 @@ export async function startSalesVisit({
     // ===================================================
 
     const response =
-      await fetch(
+      await authenticatedFetch(
         `${API_URL}/sales/visits`,
         {
           method:
@@ -623,7 +624,7 @@ export async function completeSalesVisit({
     // ===================================================
 
     const response =
-      await fetch(
+      await authenticatedFetch(
         (
           `${API_URL}/sales/visits/` +
           `${encodeURIComponent(
