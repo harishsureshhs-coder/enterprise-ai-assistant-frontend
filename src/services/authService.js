@@ -185,3 +185,45 @@ export async function getCurrentUser() {
     return null;
   }
 }
+
+// Keep API tokens in memory; coalesce concurrent refresh requests.
+let tokenCache = null;
+let tokenRequest = null;
+
+export async function getAccessToken(forceRefresh = false) {
+  if (!forceRefresh && tokenCache && tokenCache.expiresAt > Date.now() + 60000) {
+    return tokenCache.value;
+  }
+  if (tokenRequest) return tokenRequest;
+  tokenRequest = (async () => {
+    async function readToken() {
+      const response = await fetch("/.auth/me", { credentials: "include", cache: "no-store" });
+      if (!response.ok) throw new Error("Authentication session unavailable.");
+      const identities = await response.json();
+      const identity = identities.find(item => item.provider_name === "aad") || identities[0];
+      const value = identity?.access_token;
+      if (!value) throw new Error("API access token unavailable.");
+      let expiresAt = Date.parse(identity.expires_on || "");
+      try {
+        const payload = JSON.parse(atob(value.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        if (payload.exp) expiresAt = payload.exp * 1000;
+      } catch { /* Fall back to Easy Auth expiry metadata. */ }
+      return { value, expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0 };
+    }
+    let next = forceRefresh ? null : await readToken();
+    if (!next || (next.expiresAt && next.expiresAt <= Date.now() + 60000)) {
+      const refreshed = await fetch("/.auth/refresh", { credentials: "include", cache: "no-store" });
+      if (!refreshed.ok) throw new Error("Session refresh failed. Please sign in again.");
+      next = await readToken();
+    }
+    if (next.expiresAt && next.expiresAt <= Date.now()) throw new Error("Session expired. Please sign in again.");
+    tokenCache = next;
+    return next.value;
+  })();
+  try { return await tokenRequest; }
+  finally { tokenRequest = null; }
+}
+
+export function refreshAccessToken() {
+  return getAccessToken(true);
+}
