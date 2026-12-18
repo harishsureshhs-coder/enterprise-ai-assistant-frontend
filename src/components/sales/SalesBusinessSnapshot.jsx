@@ -4,6 +4,8 @@ import {
   Box,
   Button,
   Collapse,
+  Tabs,
+  Tab,
   Divider,
   Paper,
   Typography,
@@ -290,9 +292,9 @@ function CompactRow({
 // =========================================================
 
 
-function PreviousVisits({ customerCode }) {
+function PreviousVisits({ customerCode, onCount }) {
   const [history, setHistory] = useState(null);
-  const [open, setOpen] = useState(false);
+  const open = true;
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
@@ -301,7 +303,7 @@ function PreviousVisits({ customerCode }) {
   useEffect(() => {
     const controller = new AbortController();
     getPreviousCustomerVisits({ customerCode, includeCount: true, limit: 5, signal: controller.signal })
-      .then(result => { if (!controller.signal.aborted) setHistory(result); })
+      .then(result => { if (!controller.signal.aborted) { setHistory(result); onCount?.(result.total); } })
       .catch(() => { if (!controller.signal.aborted) setError("Unable to load previous visits."); });
     return () => controller.abort();
   }, [customerCode]);
@@ -319,7 +321,7 @@ function PreviousVisits({ customerCode }) {
     return () => controller.abort();
   }, [selected, customerCode, open]);
 
-  if (!history?.total) return error ? <Typography role="alert" variant="caption">{error}</Typography> : null;
+  if (!history?.total) return <Typography role={error ? 'alert' : 'status'} variant="caption">{error || (history ? 'No previous visits.' : 'Loading visits…')}</Typography>;
   const sections = [
     ["Customer needs", "customer_needs"], ["Opportunities", "opportunities"],
     ["Product interests", "product_interests"], ["Commercial terms", "commercial_terms"],
@@ -328,11 +330,9 @@ function PreviousVisits({ customerCode }) {
   ];
   return (
     <Box sx={{ mt: 1.5, borderTop: "1px solid", borderColor: "divider", pt: 1 }}>
-      <Button fullWidth aria-expanded={open} onClick={() => { setOpen(!open); if (open) { setSelected(null); setDetail(null); setError(""); setLoading(false); } }}
-        sx={{ justifyContent: "space-between", textTransform: "none", fontWeight: 700 }}>
-        Previous Visits ({history.total}) <span aria-hidden="true">{open ? "−" : "+"}</span>
-      </Button>
-      <Collapse in={open}>
+      {selected && <Button onClick={() => { setSelected(null); setDetail(null); setError(""); setLoading(false); }} sx={{textTransform:"none"}}>← Previous visits</Button>}
+      {selected && <Typography fontWeight={700} fontSize={14}>{String(history.visits.find(v => v.visit_id === selected)?.visit_date || "").slice(0,10)}</Typography>}
+      <Collapse in={!selected}>
         {history.visits.map(visit => (
           <Button key={visit.visit_id} fullWidth variant={selected === visit.visit_id ? "outlined" : "text"}
             onClick={() => { setDetail(null); setSelected(visit.visit_id); }}
@@ -342,6 +342,7 @@ function PreviousVisits({ customerCode }) {
           </Button>
         ))}
         {history.total > history.visits.length && <Typography variant="caption" color="text.secondary">Showing latest {history.visits.length} visits.</Typography>}
+      </Collapse>
         {loading && <Typography variant="caption" role="status">Loading summary…</Typography>}
         {error && <Typography variant="caption" role="alert">{error}</Typography>}
         {detail && <Box sx={{ p: 1, mt: 1, bgcolor: "action.hover", borderRadius: 1 }}>
@@ -354,7 +355,6 @@ function PreviousVisits({ customerCode }) {
             </Box>
           ))}
         </Box>}
-      </Collapse>
     </Box>
   );
 }
@@ -362,6 +362,10 @@ function PreviousVisits({ customerCode }) {
 function BusinessSnapshot({
   snapshot,
 }) {
+  const [tab, setTab] = useState('overview');
+  const [visitCount, setVisitCount] = useState(null);
+  const customerKey = snapshot?.customer?.customer_code || snapshot?.customer?.bmd_code || snapshot?.customer_context?.customer_code || snapshot?.customer_context?.bmd_code;
+  useEffect(() => { setTab('overview'); setVisitCount(null); }, [customerKey]);
   if (!snapshot) {
     return null;
   }
@@ -498,6 +502,12 @@ function BusinessSnapshot({
         {formatPeriod(period)}
       </Typography>
 
+      <Tabs value={tab} onChange={(_, value) => setTab(value)} variant="fullWidth" sx={{minHeight:36, mt:1, '& .MuiTab-root':{minWidth:0,minHeight:36,fontSize:12,textTransform:'none',px:0.5}}}>
+        <Tab value="overview" label="Overview" />
+        <Tab value="visits" label={visitCount === null ? "Visits" : `Visits (${visitCount})`} />
+        <Tab value="products" label="Products" />
+      </Tabs>
+      <Box hidden={tab !== 'overview'}>
       {/* KPI GRID */}
       <Box
         sx={{
@@ -569,6 +579,8 @@ function BusinessSnapshot({
         />
       </Box>
 
+      </Box>
+      <Box hidden={tab !== 'products'}>
       <Divider />
 
       {/* TOP LISTS */}
@@ -670,7 +682,10 @@ function BusinessSnapshot({
             )}
         </Box>
       </Box>
-      {customerCode && <PreviousVisits key={customerCode} customerCode={customerCode} />}
+      </Box>
+      <Box hidden={tab !== 'visits'}>
+        {customerCode && <PreviousVisits key={customerCode} customerCode={customerCode} onCount={setVisitCount} />}
+      </Box>
     </Paper>
   );
 }
