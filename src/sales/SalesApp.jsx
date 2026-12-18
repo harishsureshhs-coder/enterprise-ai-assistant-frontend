@@ -4743,6 +4743,18 @@ user={
               </Box>
               <Box sx={{fontWeight:700,fontSize:14,color:"text.primary",mb:1}}>Select a customer</Box>
               <Box sx={{fontSize:12,lineHeight:1.6}}>View business performance, explore previous visits or start a new customer visit.</Box>
+              <Box sx={{borderTop:"1px solid",borderColor:"divider",mt:3,pt:2,display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                {[
+                  ["Business snapshot", "M3 20h18M5 16l5-5 4 3 6-9M15 5h5v5"],
+                  ["Previous visits", "M3 12a9 9 0 1 1 3 7M3 12V5M3 12h7M12 7v5l3 2"],
+                  ["Conversation recording", "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"]
+                ].map(([label, path]) => (
+                  <Box key={label} sx={{display:"flex",alignItems:"center",gap:1.25,fontSize:12,lineHeight:1.5}}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
+                    {label}
+                  </Box>
+                ))}
+              </Box>
             </Box>
           )}
           <Box hidden={!selectedCustomer && !activeVisit?.visit_id && !recordingStatus.active}>
