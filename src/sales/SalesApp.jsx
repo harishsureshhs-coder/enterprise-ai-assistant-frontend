@@ -4736,6 +4736,16 @@ user={
           />
 
 
+          {!selectedCustomer && !activeVisit?.visit_id && !recordingStatus.active && (
+            <Box sx={{textAlign:"center",px:3,py:5,color:"text.secondary"}}>
+              <Box sx={{width:56,height:56,borderRadius:"50%",bgcolor:"action.hover",display:"grid",placeItems:"center",mx:"auto",mb:2,color:"primary.main"}}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 21h18M5 21V5l10-2v18M15 9h4v12M8 8h3M8 12h3M8 16h3"/></svg>
+              </Box>
+              <Box sx={{fontWeight:700,fontSize:14,color:"text.primary",mb:1}}>Select a customer</Box>
+              <Box sx={{fontSize:12,lineHeight:1.6}}>View business performance, explore previous visits or start a new customer visit.</Box>
+            </Box>
+          )}
+          <Box hidden={!selectedCustomer && !activeVisit?.visit_id && !recordingStatus.active}>
           <Tabs value={contextView} onChange={(_, value) => setContextView(value)} variant="fullWidth" aria-label="Customer workspace" sx={{minHeight:36, mb:1, '& .MuiTab-root':{minHeight:36,textTransform:"none",fontSize:12}}}>
             <Tab value="customer" label="Customer details" />
             <Tab value="recording" label={recordingStatus.active ? "● Recording active" : "Visit & recording"} />
@@ -4924,6 +4934,7 @@ user={
           {visitInsights && completedVisit?.visit_id && (
 <VisitReviewPreview key={completedVisit.visit_id} visitId={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
 
+          </Box>
           </Box>
         </SalesContextPanel>
 
