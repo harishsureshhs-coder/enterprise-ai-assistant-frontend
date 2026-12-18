@@ -3,7 +3,10 @@ import { getPreviousCustomerVisits, getVisitIntelligenceById } from "../../servi
 import {
   Box,
   Button,
-  Collapse,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Tabs,
   Tab,
   Divider,
@@ -328,36 +331,60 @@ function PreviousVisits({ customerCode, onCount }) {
     ["Commitments", "commitments"], ["Next actions", "next_actions"],
     ["Service issues", "service_issues"], ["Competitors", "competitors"], ["Risks", "risks"]
   ];
+  const record = history.visits.find(v => v.visit_id === selected);
+  const close = () => { setSelected(null); setDetail(null); setError(""); setLoading(false); };
+  const label = v => v.is_owner === true ? "You" : (v.visitor_name || "Visitor name unavailable");
+  const sharing = v => v.sharing_mode === "PRIVATE" ? "Private" :
+    ["EVERYONE", "SPECIFIC"].includes(v.sharing_mode) ? (v.is_owner === false ? "Shared with you" : "Shared") : "Sharing status unavailable";
+  const dateLabel = v => {
+    const raw = v.visit_started_at || v.visit_date || v.visit_completed_at;
+    if (!raw) return "Completed visit";
+    const date = new Date(raw);
+    return Number.isNaN(date.getTime()) ? String(raw) : date.toLocaleString("en-IN", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  };
   return (
-    <Box sx={{ mt: 1.5, borderTop: "1px solid", borderColor: "divider", pt: 1 }}>
-      {selected && <Button onClick={() => { setSelected(null); setDetail(null); setError(""); setLoading(false); }} sx={{textTransform:"none"}}>← Previous visits</Button>}
-      {selected && <Typography fontWeight={700} fontSize={14}>{String(history.visits.find(v => v.visit_id === selected)?.visit_date || "").slice(0,10)}</Typography>}
-      <Collapse in={!selected}>
-        {history.visits.map(visit => (
-          <Button key={visit.visit_id} fullWidth variant={selected === visit.visit_id ? "outlined" : "text"}
-            onClick={() => { setDetail(null); setSelected(visit.visit_id); }}
-            disabled={selected === visit.visit_id}
-            sx={{ justifyContent: "flex-start", textTransform: "none", fontSize: 12 }}>
-            {String(visit.visit_date || visit.visit_completed_at || "Completed visit").slice(0, 10)}
-          </Button>
-        ))}
-        {history.total > history.visits.length && <Typography variant="caption" color="text.secondary">Showing latest {history.visits.length} visits.</Typography>}
-      </Collapse>
-        {loading && <Typography variant="caption" role="status">Loading summary…</Typography>}
-        {error && <Typography variant="caption" role="alert">{error}</Typography>}
-        {detail && <Box sx={{ p: 1, mt: 1, bgcolor: "action.hover", borderRadius: 1 }}>
-          <Typography fontSize={13} fontWeight={700}>Visit summary</Typography>
-          <Typography fontSize={12} sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{detail.visit_summary || "No summary available."}</Typography>
-          {sections.map(([label, key]) => Array.isArray(detail[key]) && detail[key].length > 0 && (
-            <Box key={key} sx={{ mt: 1 }}>
-              <Typography fontSize={12} fontWeight={700}>{label}</Typography>
-              {detail[key].map((item, index) => <Typography key={index} fontSize={12} sx={{ overflowWrap: "anywhere" }}>• {typeof item === "string" ? item : JSON.stringify(item)}</Typography>)}
-            </Box>
-          ))}
-        </Box>}
+    <Box sx={{ mt: 1, pt: 1 }}>
+      {history.visits.map(v => (
+        <Button key={v.visit_id} fullWidth onClick={() => {setDetail(null);setError("");setLoading(true);setSelected(v.visit_id);}}
+          sx={{justifyContent:"space-between",textAlign:"left",textTransform:"none",borderBottom:"1px solid",borderColor:"divider",py:1}}>
+          <Box>
+            <Typography fontSize={12} fontWeight={700}>{dateLabel(v)}</Typography>
+            <Typography variant="caption" color="text.secondary">{label(v)} · {sharing(v)}</Typography>
+          </Box>
+          <span aria-hidden="true">›</span>
+        </Button>
+      ))}
+      <Typography variant="caption" color="text.secondary">Showing {history.visits.length} of {history.total} visits.</Typography>
+      <Dialog open={Boolean(selected)} onClose={close} fullWidth maxWidth="md" scroll="paper" aria-labelledby="visit-summary-title">
+        <DialogTitle id="visit-summary-title">Visit Summary</DialogTitle>
+        <DialogContent dividers>
+          {record && <Box sx={{mb:2}}>
+            <Typography fontWeight={700}>{record.customer_name || customerCode}</Typography>
+            <Typography variant="body2">{dateLabel(record)}</Typography>
+            <Typography variant="body2" color="text.secondary">Visited by: {label(record)} · {sharing(record)}</Typography>
+          </Box>}
+          {loading && <Typography role="status">Loading summary…</Typography>}
+          {error && <Typography role="alert">{error}</Typography>}
+          {!loading && !error && !detail && <Typography>No summary available.</Typography>}
+          {detail && <Box sx={{overflowWrap:"anywhere"}}>
+            <Typography fontWeight={700}>Executive summary</Typography>
+            <Typography variant="body2" sx={{whiteSpace:"pre-wrap",mb:2}}>{detail.visit_summary || "No summary available."}</Typography>
+            {sections.map(([heading,key]) => Array.isArray(detail[key]) && detail[key].length > 0 && (
+              <Box key={key} sx={{mb:2}}>
+                <Typography fontWeight={700} sx={{mb:0.5}}>{heading}</Typography>
+                <Box component="ul" sx={{pl:2.5,my:0}}>
+                  {detail[key].map((item,index) => <Typography component="li" key={index} variant="body2">{typeof item === "string" ? item : JSON.stringify(item)}</Typography>)}
+                </Box>
+              </Box>
+            ))}
+          </Box>}
+        </DialogContent>
+        <DialogActions><Button onClick={close}>Close</Button></DialogActions>
+      </Dialog>
     </Box>
   );
 }
+
 
 function BusinessSnapshot({
   snapshot,
