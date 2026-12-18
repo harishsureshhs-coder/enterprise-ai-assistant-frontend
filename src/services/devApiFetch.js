@@ -1,5 +1,7 @@
 import { API_URL } from "../config/apiConfig";
 
+import { getAccessToken } from "./authService";
+
 let testToken = "";
 
 export async function devApiFetch(url, options = {}) {
@@ -8,6 +10,20 @@ export async function devApiFetch(url, options = {}) {
   const basePath = backend.pathname.replace(/\/+$/, "");
   const scoped = target.origin === backend.origin &&
     (target.pathname === basePath || target.pathname.startsWith(basePath + "/"));
+  const mode = import.meta.env.VITE_AUTH_MODE || "entra";
+  if (mode === "entra") {
+    if (!scoped || target.protocol !== "https:") throw new Error("Untrusted API endpoint.");
+    const send = async (refresh = false) => {
+      const headers = new Headers(options.headers);
+      headers.delete("X-Dev-Test-Token");
+      headers.set("Authorization", "Bearer " + await getAccessToken(refresh));
+      return fetch(url, { ...options, headers, redirect: "error" });
+    };
+    const response = await send();
+    if (response.status === 401 && ["GET", "HEAD"].includes((options.method || "GET").toUpperCase())) return send(true);
+    return response;
+  }
+  if (!["local", "dev_token"].includes(mode)) throw new Error("Unsupported authentication mode.");
   if (!scoped || target.protocol !== "https:") {
     return fetch(url, options);
   }
