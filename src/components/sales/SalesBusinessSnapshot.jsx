@@ -1,5 +1,9 @@
+import { useEffect, useState } from "react";
+import { getPreviousCustomerVisits, getVisitIntelligenceById } from "../../services/visitIntelligenceApi";
 import {
   Box,
+  Button,
+  Collapse,
   Divider,
   Paper,
   Typography,
@@ -284,6 +288,76 @@ function CompactRow({
 // =========================================================
 // BUSINESS SNAPSHOT
 // =========================================================
+
+
+function PreviousVisits({ customerCode }) {
+  const [history, setHistory] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getPreviousCustomerVisits({ customerCode, includeCount: true, limit: 5, signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setHistory(result); })
+      .catch(() => { if (!controller.signal.aborted) setError("Unable to load previous visits."); });
+    return () => controller.abort();
+  }, [customerCode]);
+
+  useEffect(() => {
+    if (!selected || !open) return;
+    const controller = new AbortController();
+    setDetail(null);
+    setError("");
+    setLoading(true);
+    getVisitIntelligenceById({ visitId: selected, customerCode, signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setDetail(result); })
+      .catch(() => { if (!controller.signal.aborted) setError("Visit summary unavailable."); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [selected, customerCode, open]);
+
+  if (!history?.total) return error ? <Typography role="alert" variant="caption">{error}</Typography> : null;
+  const sections = [
+    ["Customer needs", "customer_needs"], ["Opportunities", "opportunities"],
+    ["Product interests", "product_interests"], ["Commercial terms", "commercial_terms"],
+    ["Commitments", "commitments"], ["Next actions", "next_actions"],
+    ["Service issues", "service_issues"], ["Competitors", "competitors"], ["Risks", "risks"]
+  ];
+  return (
+    <Box sx={{ mt: 1.5, borderTop: "1px solid", borderColor: "divider", pt: 1 }}>
+      <Button fullWidth aria-expanded={open} onClick={() => { setOpen(!open); if (open) { setSelected(null); setDetail(null); setError(""); setLoading(false); } }}
+        sx={{ justifyContent: "space-between", textTransform: "none", fontWeight: 700 }}>
+        Previous Visits ({history.total}) <span aria-hidden="true">{open ? "−" : "+"}</span>
+      </Button>
+      <Collapse in={open}>
+        {history.visits.map(visit => (
+          <Button key={visit.visit_id} fullWidth variant={selected === visit.visit_id ? "outlined" : "text"}
+            onClick={() => { setDetail(null); setSelected(visit.visit_id); }}
+            disabled={selected === visit.visit_id}
+            sx={{ justifyContent: "flex-start", textTransform: "none", fontSize: 12 }}>
+            {String(visit.visit_date || visit.visit_completed_at || "Completed visit").slice(0, 10)}
+          </Button>
+        ))}
+        {history.total > history.visits.length && <Typography variant="caption" color="text.secondary">Showing latest {history.visits.length} visits.</Typography>}
+        {loading && <Typography variant="caption" role="status">Loading summary…</Typography>}
+        {error && <Typography variant="caption" role="alert">{error}</Typography>}
+        {detail && <Box sx={{ p: 1, mt: 1, bgcolor: "action.hover", borderRadius: 1 }}>
+          <Typography fontSize={13} fontWeight={700}>Visit summary</Typography>
+          <Typography fontSize={12} sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{detail.visit_summary || "No summary available."}</Typography>
+          {sections.map(([label, key]) => Array.isArray(detail[key]) && detail[key].length > 0 && (
+            <Box key={key} sx={{ mt: 1 }}>
+              <Typography fontSize={12} fontWeight={700}>{label}</Typography>
+              {detail[key].map((item, index) => <Typography key={index} fontSize={12} sx={{ overflowWrap: "anywhere" }}>• {typeof item === "string" ? item : JSON.stringify(item)}</Typography>)}
+            </Box>
+          ))}
+        </Box>}
+      </Collapse>
+    </Box>
+  );
+}
 
 function BusinessSnapshot({
   snapshot,
@@ -596,6 +670,7 @@ function BusinessSnapshot({
             )}
         </Box>
       </Box>
+      {customerCode && <PreviousVisits key={customerCode} customerCode={customerCode} />}
     </Paper>
   );
 }
