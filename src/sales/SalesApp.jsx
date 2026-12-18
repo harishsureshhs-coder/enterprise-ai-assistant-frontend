@@ -1,3 +1,4 @@
+import { Box, Tabs, Tab } from "@mui/material";
 import VisitReviewPreview from "../components/sales/VisitReviewPreview";
 import {
   useEffect,
@@ -668,6 +669,7 @@ function SalesInsightSection({
 // =========================================================
 
 function SalesApp() {
+  const [contextView, setContextView] = useState("customer");
   const [recordingStatus, setRecordingStatus] = useState({active:false, seconds:0});
 
   // =====================================================
@@ -820,6 +822,10 @@ function SalesApp() {
     activeVisit,
     setActiveVisit,
   ] = useState(null);
+
+  useEffect(() => {
+    if (activeVisit?.visit_id) setContextView("recording");
+  }, [activeVisit?.visit_id]);
 
 
   const [
@@ -4730,6 +4736,11 @@ user={
           />
 
 
+          <Tabs value={contextView} onChange={(_, value) => setContextView(value)} variant="fullWidth" aria-label="Customer workspace" sx={{minHeight:36, mb:1, '& .MuiTab-root':{minHeight:36,textTransform:"none",fontSize:12}}}>
+            <Tab value="customer" label="Customer details" />
+            <Tab value="recording" label={recordingStatus.active ? "● Recording active" : "Visit & recording"} />
+          </Tabs>
+          <Box hidden={contextView !== "customer"}>
           {/* BUSINESS SNAPSHOT */}
 
           <SalesBusinessSnapshot
@@ -4747,6 +4758,8 @@ user={
           />
 
 
+          </Box>
+          <Box hidden={contextView !== "recording"}>
           {/* VISIT */}
 
           <SalesVisitPanel
@@ -4911,6 +4924,7 @@ user={
           {visitInsights && completedVisit?.visit_id && (
 <VisitReviewPreview key={completedVisit.visit_id} visitId={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
 
+          </Box>
         </SalesContextPanel>
 
       </div>
