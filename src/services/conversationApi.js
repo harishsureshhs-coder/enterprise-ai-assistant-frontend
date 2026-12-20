@@ -1,4 +1,4 @@
-import { authenticatedFetch } from "./authenticatedFetch";
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -158,7 +158,7 @@ export async function createConversation(
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       `${API_URL}/conversations`,
       {
         method:
@@ -271,7 +271,8 @@ export async function createConversation(
 
 export async function getConversations(
   userId,
-  agentId
+  agentId,
+  {limit, offset = 0} = {}
 ) {
 
   // =====================================================
@@ -315,7 +316,7 @@ export async function getConversations(
     )}` +
     `&agent_id=${encodeURIComponent(
       normalizedAgentId
-    )}`;
+    )}` + (limit ? `&limit=${limit}&offset=${offset}` : "");
 
 
   console.log(
@@ -335,7 +336,7 @@ export async function getConversations(
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       url,
       {
         method:
@@ -442,7 +443,7 @@ export async function getConversationMessages(
 
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       url,
       {
         method:

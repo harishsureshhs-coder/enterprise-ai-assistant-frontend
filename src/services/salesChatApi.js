@@ -1,4 +1,4 @@
-import { authenticatedFetch } from "./authenticatedFetch";
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -248,7 +248,7 @@ export async function sendSalesMessageStream({
   try {
 
     const response =
-      await authenticatedFetch(
+      await devApiFetch(
         `${API_URL}/sales/chat-stream`,
         {
           method:

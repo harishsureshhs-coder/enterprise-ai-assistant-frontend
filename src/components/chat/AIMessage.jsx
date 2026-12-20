@@ -2,6 +2,7 @@ import {
   Box,
   Paper,
   Typography,
+  Button,
 } from "@mui/material";
 
 import AnalyticsResult from "../analytics/AnalyticsResult";
@@ -50,6 +51,17 @@ function AIMessage({
       ? message.suggestions
       : [];
 
+  const followUps = [...new Set(suggestions.map(s => typeof s === "string" ? s : s?.question || s?.text || "").map(s => s.trim()).filter(Boolean))];
+  if (!followUps.length && rows.length && rows.every(r => Number.isFinite(r.turnover))) {
+    const category = Object.keys(rows[0]).find(k => k !== "turnover") || "";
+    followUps.push(...[
+      ["region", "Breakdown by region"],
+      ["zone", "Breakdown by zone"],
+      ["customer", "Show top 5 customers"],
+      ["product", "Show top 10 products"],
+    ].filter(([key]) => !category.toLowerCase().includes(key)).map(([,question]) => question).slice(0,3));
+  }
+
   const generatedQuery =
     message.generatedQuery ||
     message.generated_sql ||
@@ -65,6 +77,23 @@ function AIMessage({
     keyInsights.length > 0 ||
     rows.length > 0 ||
     Boolean(generatedQuery);
+
+  if (message.source === "customer_visit_insights") {
+    const lines = String(answer || executiveSummary || "").replace(/\\\\n/g, "\n").split("\n");
+    return (
+      <Paper elevation={0} sx={{width:{xs:"100%",md:"88%"},maxWidth:1180,p:3,mb:3,border:"1px solid",borderColor:"divider",borderRadius:3}}>
+        <Typography variant="subtitle1" fontWeight={700} sx={{mb:2}}>Customer Visit Summary</Typography>
+        {lines.map((line,index) => {
+          const value = line.trim();
+          if (!value) return null;
+          if (value.startsWith("## ")) return <Typography key={index} variant="subtitle1" fontWeight={700} color="primary" sx={{mt:2,mb:1}}>{value.slice(3)}</Typography>;
+          if (value.startsWith("**") && value.endsWith("**")) return <Typography key={index} variant="subtitle2" fontWeight={700} sx={{mt:2,mb:0.5}}>{value.slice(2,-2)}</Typography>;
+          return <Typography key={index} variant="body2" sx={{lineHeight:1.7,overflowWrap:"anywhere",pl:value.startsWith("- ")?1:0}}>{value.startsWith("- ")?"• "+value.slice(2):value}</Typography>;
+        })}
+        <Typography variant="caption" color="text.secondary" sx={{display:"block",mt:2}}>Saved customer visit insights</Typography>
+      </Paper>
+    );
+  }
 
   if (isGeneralChat) {
     return (
@@ -253,6 +282,7 @@ function AIMessage({
           )}
 
         <AnalyticsResult
+          onSuggestionClick={onSuggestionClick}
           rows={rows}
           visual={visual}
           generatedQuery={
@@ -263,95 +293,17 @@ function AIMessage({
           }
         />
 
-        {suggestions.length >
-          0 && (
-          <Box
-            sx={{
-              mt: 2.75,
-              pt: 2.25,
-              borderTop: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Typography
-              sx={{
-                fontWeight: 700,
-                mb: 1.2,
-                fontSize: "0.95rem",
-              }}
-            >
-              Suggested Next Analysis
-            </Typography>
-
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap:
-                  "wrap",
-                gap: 1,
-              }}
-            >
-              {suggestions.map(
-                (
-                  suggestion,
-                  index
-                ) => {
-                  const suggestionText =
-                    typeof suggestion ===
-                    "string"
-                      ? suggestion
-                      : suggestion?.question ||
-                        suggestion?.text ||
-                        "";
-
-                  if (
-                    !suggestionText
-                  ) {
-                    return null;
-                  }
-
-                  return (
-                    <Box
-                      key={`${suggestionText}-${index}`}
-                      component="button"
-                      type="button"
-                      onClick={() =>
-                        onSuggestionClick?.(
-                          suggestionText
-                        )
-                      }
-                      sx={{
-                        border:
-                          "1px solid",
-                        borderColor:
-                          "divider",
-                        borderRadius: 2,
-                        backgroundColor:
-                          "background.default",
-                        px: 1.6,
-                        py: 0.9,
-                        cursor:
-                          "pointer",
-                        fontSize:
-                          "0.87rem",
-                        transition:
-                          "all 0.15s ease",
-
-                        "&:hover": {
-                          backgroundColor:
-                            "action.hover",
-                          transform:
-                            "translateY(-1px)",
-                        },
-                      }}
-                    >
-                      {
-                        suggestionText
-                      }
-                    </Box>
-                  );
-                }
-              )}
+        {followUps.length > 0 && typeof onSuggestionClick === "function" && (
+          <Box sx={{ mt: 2, pt: 1.5, borderTop: "1px solid", borderColor: "divider" }}>
+            <Typography variant="caption" color="text.secondary" fontWeight={600}>Ask a follow-up</Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.75 }}>
+              {followUps.map(question => (
+                <Button key={question} size="small" variant="outlined"
+                  onClick={() => onSuggestionClick(question)}
+                  sx={{ textTransform: "none", textAlign: "left", justifyContent: "space-between", borderRadius: 2, gap: 1, whiteSpace: "normal" }}>
+                  {question}<span aria-hidden="true">↗</span>
+                </Button>
+              ))}
             </Box>
           </Box>
         )}

@@ -1,4 +1,4 @@
-import { authenticatedFetch } from "./authenticatedFetch";
+import { devApiFetch } from "./devApiFetch";
 // const API_URL =
 //   import.meta.env.VITE_API_URL ||
 //   "https://exesalesdev-fdfkfpb9fmabcadg.eastus-01.azurewebsites.net";
@@ -275,7 +275,7 @@ export async function uploadSalesRecording({
     // ===================================================
 
     const response =
-      await authenticatedFetch(
+      await devApiFetch(
         `${API_URL}/sales/recordings`,
         {
           method:
@@ -516,7 +516,7 @@ export async function transcribeSalesRecording({
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       `${API_URL}/sales/recordings/transcribe`,
       {
         method:
@@ -686,7 +686,7 @@ export async function summarizeSalesTranscript({
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       `${API_URL}/sales/recordings/summarize`,
       {
         method:

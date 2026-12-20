@@ -1,4 +1,4 @@
-import { authenticatedFetch } from "./authenticatedFetch";
+import { devApiFetch } from "./devApiFetch";
 import {
   API_URL,
 } from "../config/apiConfig";
@@ -90,6 +90,8 @@ export async function getPreviousCustomerVisits({
   customerCode,
   currentVisitId = null,
   limit = 5,
+  includeCount = false,
+  signal,
 }) {
 
   const cleanCustomerCode =
@@ -176,11 +178,12 @@ export async function getPreviousCustomerVisits({
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       url,
       {
         method:
           "GET",
+        signal,
 
         headers: {
           Accept:
@@ -201,21 +204,15 @@ export async function getPreviousCustomerVisits({
     );
 
 
-  console.log(
-    "[VISIT_UI] Previous visits response:",
-    payload
-  );
+
 
 
   // =====================================================
   // NORMALIZE
   // =====================================================
 
-  return Array.isArray(
-    payload?.visits
-  )
-    ? payload.visits
-    : [];
+  const visits = Array.isArray(payload?.visits) ? payload.visits : [];
+  return includeCount ? { visits, total: Number(payload?.total_visit_count ?? visits.length) } : visits;
 }
 
 
@@ -256,6 +253,7 @@ export async function getPreviousCustomerVisits({
 export async function getVisitIntelligenceById({
   visitId,
   customerCode = null,
+  signal,
 }) {
 
   const cleanVisitId =
@@ -344,11 +342,12 @@ export async function getVisitIntelligenceById({
   // =====================================================
 
   const response =
-    await authenticatedFetch(
+    await devApiFetch(
       url,
       {
         method:
           "GET",
+        signal,
 
         headers: {
           Accept:
@@ -369,10 +368,7 @@ export async function getVisitIntelligenceById({
     );
 
 
-  console.log(
-    "[VISIT_UI] Historical visit response:",
-    payload
-  );
+
 
 
   // =====================================================

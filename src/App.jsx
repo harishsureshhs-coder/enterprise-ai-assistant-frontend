@@ -3560,19 +3560,7 @@ function App() {
 
 
 
-        await getConversations(
-
-
-
-          currentUser.id,
-
-
-
-          AGENT_ID
-
-
-
-        );
+        await getConversations(currentUser.id, AGENT_ID, {limit: 10});
 
 
 
@@ -3884,11 +3872,8 @@ function App() {
 
 
 
-        const exists =
-
-
-
-          conversationList.some(
+        const restoreHistory = conversationList.some(c => c.id === rememberedConversationId) ? conversationList : await getConversations(currentUser.id, AGENT_ID);
+        const exists = restoreHistory.some(
 
 
 
@@ -4520,19 +4505,7 @@ function App() {
 
 
 
-        await getConversations(
-
-
-
-          currentUser.id,
-
-
-
-          AGENT_ID
-
-
-
-        );
+        await getConversations(currentUser.id, AGENT_ID, {limit: 10});
 
 
 
@@ -9429,7 +9402,8 @@ function App() {
 
 
 
-      user={
+      onLoadOlder={async () => { try { const all = await getConversations(currentUser.id, AGENT_ID); setConversations(all); } catch (error) { console.error('Unable to load older chats', error); } }}
+user={
 
 
 

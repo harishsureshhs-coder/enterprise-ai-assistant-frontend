@@ -1,3 +1,5 @@
+import { Box, Tabs, Tab } from "@mui/material";
+import VisitReviewPreview from "../components/sales/VisitReviewPreview";
 import {
   useEffect,
   useState,
@@ -590,6 +592,22 @@ function findLastResolvedCustomer(
 // SALES INSIGHT SECTION
 // =========================================================
 
+function formatVisitInsight(item) {
+  if (item && typeof item === "object" && !Array.isArray(item)) {
+    return Object.entries(item).map(([key, value]) =>
+      key.replace(/_/g, " ") + ": " + (typeof value === "object" ? JSON.stringify(value) : String(value))
+    ).join(" · ");
+  }
+  if (typeof item === "string" && item.trim().startsWith("{")) {
+    try { return formatVisitInsight(JSON.parse(item)); } catch { /* legacy text */ }
+    const pairs = [...item.matchAll(/'([a-zA-Z_]+)'\s*:\s*(?:'([^']*)'|(-?\d+(?:\.\d+)?|True|False|None))/g)];
+    if (pairs.length && item.trim() === "{" + pairs.map(m => m[0]).join(", ") + "}") {
+      return pairs.map(m => m[1].replace(/_/g, " ") + ": " + (m[2] ?? m[3])).join(" · ");
+    }
+  }
+  return String(item ?? "");
+}
+
 function SalesInsightSection({
   title,
   items,
@@ -632,7 +650,7 @@ function SalesInsightSection({
               }
             >
 
-              {item}
+              {formatVisitInsight(item)}
 
             </li>
 
@@ -651,6 +669,8 @@ function SalesInsightSection({
 // =========================================================
 
 function SalesApp() {
+  const [contextView, setContextView] = useState("customer");
+  const [recordingStatus, setRecordingStatus] = useState({active:false, seconds:0});
 
   // =====================================================
   // USER
@@ -802,6 +822,10 @@ function SalesApp() {
     activeVisit,
     setActiveVisit,
   ] = useState(null);
+
+  useEffect(() => {
+    if (activeVisit?.visit_id) setContextView("recording");
+  }, [activeVisit?.visit_id]);
 
 
   const [
@@ -1278,10 +1302,7 @@ function SalesApp() {
     try {
 
       const history =
-        await getConversations(
-          currentUser.id,
-          AGENT_ID
-        );
+        await getConversations(currentUser.id, AGENT_ID, {limit: 10});
 
 
       const normalizedHistory =
@@ -1319,8 +1340,8 @@ function SalesApp() {
       }
 
 
-      const conversationExists =
-        normalizedHistory.some(
+      const restoreHistory = normalizedHistory.some(c => c.id === storedConversationId) ? normalizedHistory : await getConversations(currentUser.id, AGENT_ID);
+      const conversationExists = restoreHistory.some(
           (
             conversation
           ) =>
@@ -1757,9 +1778,7 @@ function SalesApp() {
     }
 
 
-    const visitUserId =
-      currentUser?.email ||
-      currentUser?.id;
+    const visitUserId = currentUser?.id;
 
 
     if (
@@ -1899,9 +1918,7 @@ function SalesApp() {
     }
 
 
-    const visitUserId =
-      currentUser?.email ||
-      currentUser?.id;
+    const visitUserId = currentUser?.id;
 
 
     try {
@@ -3876,7 +3893,8 @@ function SalesApp() {
   return (
 
     <Layout
-      user={
+      onLoadOlder={async () => { try { const all = await getConversations(currentUser.id, AGENT_ID); setConversations(all); } catch (error) { console.error('Unable to load older chats', error); } }}
+user={
         currentUser
       }
 
@@ -3916,6 +3934,10 @@ function SalesApp() {
             "sales-center-panel"
         >
 
+          {recordingStatus.active && <div role="status" style={{display:"flex",alignItems:"center",gap:10,padding:"10px 16px",borderBottom:"1px solid #e6e6e6",color:"#C62828",fontWeight:600}}>
+            <span aria-hidden="true">●</span> Recording customer conversation
+            <span style={{marginLeft:"auto",fontVariantNumeric:"tabular-nums"}}>{Math.floor(recordingStatus.seconds/60).toString().padStart(2,"0")}:{(recordingStatus.seconds%60).toString().padStart(2,"0")}</span>
+          </div>}
           {/* CHAT RESULTS */}
 
           <ChatWindow
@@ -4714,6 +4736,33 @@ function SalesApp() {
           />
 
 
+          {!selectedCustomer && !activeVisit?.visit_id && !recordingStatus.active && (
+            <Box sx={{textAlign:"center",px:3,py:5,color:"text.secondary"}}>
+              <Box sx={{width:56,height:56,borderRadius:"50%",bgcolor:"action.hover",display:"grid",placeItems:"center",mx:"auto",mb:2,color:"primary.main"}}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 21h18M5 21V5l10-2v18M15 9h4v12M8 8h3M8 12h3M8 16h3"/></svg>
+              </Box>
+              <Box sx={{fontWeight:700,fontSize:14,color:"text.primary",mb:1}}>Select a customer</Box>
+              <Box sx={{fontSize:12,lineHeight:1.6}}>View business performance, explore previous visits or start a new customer visit.</Box>
+              <Box sx={{borderTop:"1px solid",borderColor:"divider",mt:3,pt:2,display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                {[
+                  ["Business snapshot", "M3 20h18M5 16l5-5 4 3 6-9M15 5h5v5"],
+                  ["Previous visits", "M3 12a9 9 0 1 1 3 7M3 12V5M3 12h7M12 7v5l3 2"],
+                  ["Conversation recording", "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"]
+                ].map(([label, path]) => (
+                  <Box key={label} sx={{display:"flex",alignItems:"center",gap:1.25,fontSize:12,lineHeight:1.5}}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
+                    {label}
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          )}
+          <Box hidden={!selectedCustomer && !activeVisit?.visit_id && !recordingStatus.active}>
+          <Tabs value={contextView} onChange={(_, value) => setContextView(value)} variant="fullWidth" aria-label="Customer workspace" sx={{minHeight:36, mb:1, '& .MuiTab-root':{minHeight:36,textTransform:"none",fontSize:12}}}>
+            <Tab value="customer" label="Customer details" />
+            <Tab value="recording" label={recordingStatus.active ? "● Recording active" : "Visit & recording"} />
+          </Tabs>
+          <Box hidden={contextView !== "customer"}>
           {/* BUSINESS SNAPSHOT */}
 
           <SalesBusinessSnapshot
@@ -4731,6 +4780,8 @@ function SalesApp() {
           />
 
 
+          </Box>
+          <Box hidden={contextView !== "recording"}>
           {/* VISIT */}
 
           <SalesVisitPanel
@@ -4779,6 +4830,7 @@ function SalesApp() {
           {/* RECORDING */}
 
           <SalesRecordingPanel
+            onRecordingStatus={setRecordingStatus}
             disabled={
               !selectedCustomer ||
               !activeVisit?.visit_id ||
@@ -4891,114 +4943,11 @@ function SalesApp() {
           )}
 
 
-          {visitInsights && (
+          {visitInsights && completedVisit?.visit_id && (
+<VisitReviewPreview key={completedVisit.visit_id} visitId={completedVisit.visit_id} insights={visitInsights} formatInsight={formatVisitInsight} />)}
 
-            <div
-              className=
-                "sales-visit-insights"
-            >
-
-              <div
-                className=
-                  "sales-visit-insights-title"
-              >
-
-                Customer Visit Insights
-
-              </div>
-
-
-              {visitInsights.visit_summary && (
-
-                <div
-                  className=
-                    "sales-visit-summary"
-                >
-
-                  {
-                    visitInsights.visit_summary
-                  }
-
-                </div>
-
-              )}
-
-
-              <SalesInsightSection
-                title="Customer Needs"
-                items={
-                  visitInsights.customer_needs
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Opportunities"
-                items={
-                  visitInsights.opportunities
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Product Interests"
-                items={
-                  visitInsights.product_interests
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Commercial Terms"
-                items={
-                  visitInsights.commercial_terms
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Commitments"
-                items={
-                  visitInsights.commitments
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Next Actions"
-                items={
-                  visitInsights.next_actions
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Service Issues"
-                items={
-                  visitInsights.service_issues
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Competitors"
-                items={
-                  visitInsights.competitors
-                }
-              />
-
-
-              <SalesInsightSection
-                title="Risks"
-                items={
-                  visitInsights.risks
-                }
-              />
-
-            </div>
-
-          )}
-
+          </Box>
+          </Box>
         </SalesContextPanel>
 
       </div>

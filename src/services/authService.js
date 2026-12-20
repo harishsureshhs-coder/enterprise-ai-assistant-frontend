@@ -6,9 +6,7 @@ export async function getCurrentUser() {
 
 
   const useDevelopmentUser =
-    authMode === "local" ||
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1";
+    authMode === "local" || authMode === "dev_token";
 
 
   // =====================================================

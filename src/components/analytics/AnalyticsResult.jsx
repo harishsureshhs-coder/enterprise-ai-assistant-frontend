@@ -1,3 +1,4 @@
+import TurnoverExplorer from "./TurnoverExplorer";
 import {
   Box,
   Paper,
@@ -168,6 +169,7 @@ function AnalyticsResult({
   generatedQuery,
   executionTime,
   visual,
+  onSuggestionClick,
 }) {
   if (
     !Array.isArray(rows) ||
@@ -176,6 +178,12 @@ function AnalyticsResult({
     return null;
   }
 
+  if (rows.length > 1 && rows.every(row => Object.keys(row).length === 2 && Number.isFinite(row.turnover))) {
+    const category = Object.keys(rows[0]).find(key => key !== "turnover");
+    if (category && !/date|month|year|quarter|period|week/i.test(category) && rows.every(row => Object.hasOwn(row, category))) {
+      return <TurnoverExplorer onSuggestionClick={onSuggestionClick} rows={rows} category={category} generatedQuery={generatedQuery} executionTime={executionTime} />;
+    }
+  }
   const visualization =
     determineVisualization(
       rows,

@@ -1,3 +1,4 @@
+import { dataColors } from "../../theme/boschTokens";
 import {
   Bar,
   BarChart,
@@ -27,36 +28,17 @@ import "./AnalyticsResult.css";
  */
 
 // Normal business metrics use blue.
-const PRIMARY_BLUE =
-  "#1976D2";
+const PRIMARY_BLUE = dataColors[0];
 
 
 // Multiple lines need distinct colors.
 // Red is intentionally avoided as a normal-series color
 // because red is usually interpreted as an alert.
-const SERIES_COLORS = [
-  "#1565C0",
-  "#00897B",
-  "#5E35B1",
-  "#43A047",
-  "#F9A825",
-  "#00ACC1",
-  "#3949AB",
-  "#7CB342",
-];
+const SERIES_COLORS = dataColors;
 
 
 // Pie chart requires clearly distinguishable slices.
-const PIE_COLORS = [
-  "#0D47A1",
-  "#1976D2",
-  "#42A5F5",
-  "#00897B",
-  "#5E35B1",
-  "#F9A825",
-  "#00ACC1",
-  "#7CB342",
-];
+const PIE_COLORS = dataColors;
 
 
 /*
@@ -490,7 +472,7 @@ function CustomTooltip({
           "12px 14px",
 
         background:
-          "#ffffff",
+          "#004975",
 
         border:
           "1px solid #dbe5f1",
@@ -515,7 +497,7 @@ function CustomTooltip({
             "13px",
 
           color:
-            "#0f172a",
+            "#FFFFFF",
 
           paddingBottom:
             "8px",
@@ -578,7 +560,7 @@ function CustomTooltip({
                     "7px",
 
                   color:
-                    "#475569",
+                    "#FFFFFF",
                 }}
               >
 
@@ -618,7 +600,7 @@ function CustomTooltip({
                     700,
 
                   color:
-                    "#0f172a",
+                    "#FFFFFF",
 
                   whiteSpace:
                     "nowrap",
@@ -666,7 +648,7 @@ function CustomTooltip({
                   700,
 
                 color:
-                  "#334155",
+                  "#FFFFFF",
               }}
             >
               Total
@@ -679,7 +661,7 @@ function CustomTooltip({
                   700,
 
                 color:
-                  "#0f172a",
+                  "#FFFFFF",
 
                 whiteSpace:
                   "nowrap",

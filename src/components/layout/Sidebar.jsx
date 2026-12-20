@@ -29,12 +29,13 @@ import MoreVertOutlinedIcon from "@mui/icons-material/MoreVertOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 
 
-const SIDEBAR_WIDTH = 210;
+const SIDEBAR_WIDTH = "clamp(180px, 17vw, 320px)";
 const COLLAPSED_SIDEBAR_WIDTH = 64;
 
 
 function Sidebar({
   chatHistory = [],
+  onLoadOlder,
   activeConversationId,
   onHistoryClick,
   onNewChat,
@@ -175,7 +176,7 @@ function Sidebar({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "#102B49",
+        bgcolor: "#004975",
         color: "#FFFFFF",
         borderRight:
           "1px solid rgba(255,255,255,0.06)",
@@ -266,12 +267,12 @@ function Sidebar({
               sx={{
                 width: 44,
                 height: 44,
-                bgcolor: "#2F74BC",
+                bgcolor: "#007BC0",
                 color: "#FFFFFF",
                 borderRadius: 2,
 
                 "&:hover": {
-                  bgcolor: "#3B82C7",
+                  bgcolor: "#004975",
                 },
               }}
             >
@@ -292,14 +293,14 @@ function Sidebar({
             onClick={onNewChat}
             sx={{
               minHeight: 42,
-              bgcolor: "#2F74BC",
+              bgcolor: "#007BC0",
               borderRadius: 2,
               fontWeight: 700,
               boxShadow: "none",
               textTransform: "none",
 
               "&:hover": {
-                bgcolor: "#3B82C7",
+                bgcolor: "#004975",
                 boxShadow: "none",
               },
             }}
@@ -520,6 +521,8 @@ function Sidebar({
           </>
         )}
       </Box>
+      {onLoadOlder && !collapsed && <button type="button" onClick={onLoadOlder} style={{margin: 8}}>Load older chats / search all</button>}
+
 
 
       <Menu
