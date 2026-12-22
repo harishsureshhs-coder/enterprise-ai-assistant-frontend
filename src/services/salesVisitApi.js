@@ -877,3 +877,16 @@ export function saveVisitReview(visitId, review) {
 export function getCustomerVisitHistory(bmdCode, limit = 10) {
   return visitReviewRequest(`/sales/customers/${encodeURIComponent(bmdCode)}/visits?limit=${Math.max(1, Math.min(20, Math.trunc(Number(limit) || 10)))}`);
 }
+
+
+export async function searchSharingUsers(search, signal) {
+  const response = await devApiFetch(
+    `${API_URL}/sales/sharing/users?search=${encodeURIComponent(search.trim())}`,
+    { method: "GET", headers: { Accept: "application/json" }, signal }
+  );
+  const result = await readApiResponse(response);
+  if (!response.ok || !Array.isArray(result?.users)) {
+    throw new Error("Unable to search registered users.");
+  }
+  return result.users;
+}
